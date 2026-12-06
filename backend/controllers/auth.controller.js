@@ -8,7 +8,7 @@ exports.register=async (req,res)=>{
         const user=await authService.register(name,email,password);
 
         return res.status(201).json({
-            message:"Created successfuly",
+            message:"Created successfully",
             user:user
         })
         

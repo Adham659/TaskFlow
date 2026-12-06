@@ -1,9 +1,7 @@
-//const authValidator=require('../validators/auth.validator');
-
 exports.validate = (schema) => {
 
     return (req, res, next) => {
-        const result = schema.safeParse(req.body);
+        const result = schema.safeParse(req.body); //validate control => true or false 
          if (!result.success) {
             return res.status(400).json({
                 message: "Validation failed",
