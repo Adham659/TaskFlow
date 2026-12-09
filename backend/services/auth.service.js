@@ -1,6 +1,8 @@
 const pool = require('../config/db');
 const bcrypt = require('bcryptjs');
 const AppError = require('../utils/AppError');  
+const jwt=require('jsonwebtoken');
+require('dotenv').config();
 
 exports.register = async (name, email, password) => {
 
@@ -24,3 +26,53 @@ exports.register = async (name, email, password) => {
 
     return result.rows[0];
 };
+
+exports.loginService=async (email,password)=>{
+    //validate email,validate password,login give token 
+
+    const result=await pool.query('select id, name, email, password_hash, role, is_active from users where email=$1'
+        ,[email]);
+
+    const user = result.rows[0];
+
+    if (!user) {
+        throw new AppError("Invalid credentials", 401);
+    }
+
+     const isValidPassword=await bcrypt.compare(password,user.password_hash);
+
+    if(!isValidPassword){
+        throw new AppError("Invalid credentials",401);
+    }
+    
+    if(!user.is_active){
+        throw new AppError("Account is disabled",403);
+    }
+
+    const accessToken=jwt.sign(
+        {
+            id:user.id,
+            role:user.role
+
+        },
+             process.env.JWT_SECRET,
+        {
+            expiresIn: "15m",
+            algorithm: "HS256"
+        }
+    )    
+            return {
+            accessToken:accessToken,
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
+            }; 
+        }
+    
+   
+
+    
+
