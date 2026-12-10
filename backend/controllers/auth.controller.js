@@ -50,3 +50,15 @@ exports.login=async (req,res)=>{
         })
    }
 }
+
+exports.profile = (req, res) => {
+    return res.status(200).json({
+        user:req.user
+    })
+};
+
+exports.admin = (req, res) => {
+    return res.status(200).json({
+        message: "Welcome Admin"
+    });
+};
