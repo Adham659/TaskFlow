@@ -11,7 +11,12 @@ const loginChema=z.object({
     password:z.string()
 })
 
+const refreshSchema = z.object({
+  refreshToken: z.string().length(64)
+});
+
 module.exports={
     registerChema
     ,loginChema
+    ,refreshSchema
 };

@@ -35,6 +35,7 @@ exports.login=async (req,res)=>{
      return res.status(200).json({
         message:"login sccessfully",
         accessToken:login.accessToken,
+        refreshToken:login.refreshToken,
         user:login.user
      })
     
@@ -61,4 +62,60 @@ exports.admin = (req, res) => {
     return res.status(200).json({
         message: "Welcome Admin"
     });
+};
+
+exports.refreshToken = async (req, res) => {
+    try {
+        const { refreshToken } = req.body || {};
+
+        if (!refreshToken) {
+            throw new AppError("Refresh token is required", 400);
+        }
+
+        const tokens = await authService.refreshService(refreshToken);
+
+        return res.status(200).json({
+            message: "Token refreshed successfully",
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken
+        });
+
+    } catch (error) {
+        if (error instanceof AppError) {
+            return res.status(error.statuscode).json({
+                message: error.message
+            });
+        }
+
+        console.log(error);
+        return res.status(500).json({
+            message: "Server error"
+        });
+    }
+};  
+
+exports.logout = async (req, res) => {
+    try {
+        const { refreshToken } = req.body || {};
+
+        if (!refreshToken) {
+            throw new AppError("Refresh token is required", 400);
+        }
+
+        await authService.logoutService(refreshToken);
+
+        return res.status(200).json({
+            message: "Logged out successfully"
+        });
+    } catch (error) {
+        if (error instanceof AppError) {
+            return res.status(error.statuscode).json({
+                message: error.message
+            });
+        }
+        console.log(error);
+        return res.status(500).json({
+            message: "Server error"
+        });
+    }
 };
