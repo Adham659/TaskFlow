@@ -1,7 +1,7 @@
 const authService=require('../services/auth.service');
 const AppError = require('../utils/AppError');  
 
-exports.register=async (req,res)=>{
+exports.register=async (req,res,next)=>{
 
     try {
         const {name,email,password}=req.body;
@@ -13,21 +13,11 @@ exports.register=async (req,res)=>{
         })
         
     } catch (error) {
-
-        if(error instanceof AppError){
-            return res.status(error.statuscode).json({
-                message:error.message
-            })
-        }
-
-        console.log(error);
-        return res.status(500).json({
-            message:"Server Error"
-        })
+        next(error);
     }
 }
 
-exports.login=async (req,res)=>{
+exports.login=async (req,res,next)=>{
    try {
      const body=req.body;
      const login=await authService.loginService(body.email,body.password);
@@ -40,15 +30,7 @@ exports.login=async (req,res)=>{
      })
     
    } catch (error) {
-    if(error instanceof AppError){
-        return res.status(error.statuscode).json({
-            message:error.message
-        })
-    }
-        console.log(error);
-        return res.status(500).json({
-            message:"Server Error"
-        })
+   next(error);
    }
 }
 
@@ -64,7 +46,7 @@ exports.admin = (req, res) => {
     });
 };
 
-exports.refreshToken = async (req, res) => {
+exports.refreshToken = async (req, res,next) => {
     try {
         const { refreshToken } = req.body || {};
 
@@ -81,20 +63,11 @@ exports.refreshToken = async (req, res) => {
         });
 
     } catch (error) {
-        if (error instanceof AppError) {
-            return res.status(error.statuscode).json({
-                message: error.message
-            });
-        }
-
-        console.log(error);
-        return res.status(500).json({
-            message: "Server error"
-        });
+       next(error);
     }
 };  
 
-exports.logout = async (req, res) => {
+exports.logout = async (req, res,next) => {
     try {
         const { refreshToken } = req.body || {};
 
@@ -108,14 +81,6 @@ exports.logout = async (req, res) => {
             message: "Logged out successfully"
         });
     } catch (error) {
-        if (error instanceof AppError) {
-            return res.status(error.statuscode).json({
-                message: error.message
-            });
-        }
-        console.log(error);
-        return res.status(500).json({
-            message: "Server error"
-        });
+        next(error);
     }
 };

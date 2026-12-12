@@ -1,14 +1,15 @@
 const express=require('express');
 const authRouter = require('./routes/auth.route');
+const errorHandlerMiddleware=require('./middleware/error.middleware');
 require('dotenv').config();
+
 
 const app=express();
 app.use(express.json());
-app.use(authRouter);
 
 const PORT=process.env.PORT;
 
-authRouter.use('/api/auth',authRouter);
+app.use('/api/auth',authRouter);
 
 app.get('/',(req,res)=>{
 
@@ -17,7 +18,7 @@ app.get('/',(req,res)=>{
     })
 })
 
-
+app.use(errorHandlerMiddleware.errorHandler);           
 
 app.listen(PORT,()=>{
     console.log("listen on port 8000");
