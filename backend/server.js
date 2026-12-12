@@ -1,5 +1,6 @@
 const express=require('express');
 const authRouter = require('./routes/auth.route');
+const taskRouter=require('./routes/task.route');
 const errorHandlerMiddleware=require('./middleware/error.middleware');
 require('dotenv').config();
 
@@ -10,6 +11,7 @@ app.use(express.json());
 const PORT=process.env.PORT;
 
 app.use('/api/auth',authRouter);
+app.use('/api/tasks',taskRouter);
 
 app.get('/',(req,res)=>{
 

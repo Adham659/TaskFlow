@@ -1,0 +1,28 @@
+const pool = require('../config/db');
+const bcrypt = require('bcryptjs');
+const AppError = require('../utils/AppError');  
+const jwt=require('jsonwebtoken');
+const crypto=require('crypto');
+const { date } = require('zod');
+const { appendFile } = require('fs');
+require('dotenv').config();
+
+exports.createTask=async (userId, title, description, dueDate) => {
+    const result = await pool.query(
+        `INSERT INTO tasks (user_id, title, description, due_date)
+         VALUES ($1, $2, $3, $4)
+         RETURNING *`,
+        [userId, title, description || null, dueDate || null]
+    );
+
+    return result.rows[0];
+};
+
+exports.getAllTasks=async (userId)=>{
+    const result= await pool.query(`
+        select id, title, description, is_completed,
+         due_date, created_at, updated_at
+          from tasks where user_id=$1 order by created_at desc`,[userId]);
+
+          return result.rows;
+}
