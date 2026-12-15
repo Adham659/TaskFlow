@@ -39,3 +39,35 @@ exports.getTaskById=async (taskId,userId)=>{
 
         return result.rows[0];
 }
+
+exports.updateTask = async (taskId, userId, updates) => {
+    const { title, description, is_completed, dueDate } = updates;
+
+    const result = await pool.query(
+        `UPDATE tasks
+         SET
+             title = COALESCE($1, title),
+             description = COALESCE($2, description),
+             is_completed = COALESCE($3, is_completed),
+             due_date = COALESCE($4, due_date),
+             updated_at = NOW()
+         WHERE id = $5 AND user_id = $6
+         RETURNING id, title, description, is_completed, due_date, created_at, updated_at`,
+        [title, description, is_completed, dueDate, taskId, userId]
+    );
+
+    if (result.rows.length === 0) {
+        throw new AppError("Task not found", 404);
+    }
+
+    return result.rows[0];
+};
+
+exports.deleteTask=async (taskId,userId)=>{
+    const result=await pool.query(`delete from tasks where id=$1 and user_id=$2 RETURNING id `,[taskId,userId]);
+
+    if(result.rows.length===0){
+        throw new AppError("task not found",404);
+    }
+    return result.rows[0];
+}

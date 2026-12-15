@@ -38,7 +38,7 @@ exports.getTaskById=async (req,res,next)=>{
     try {
         const userId=req.user.id;
         const taskId = Number(req.params.id);
-        
+
          if (!Number.isInteger(taskId) || taskId <= 0) {
         return res.status(400).json({ message: "Invalid task ID" });
          }
@@ -53,4 +53,42 @@ exports.getTaskById=async (req,res,next)=>{
         next(error);
     }
     
+}
+
+exports.updateTask=async (req,res,next)=>{
+    try {
+        const userId=req.user.id;
+        const taskId = Number(req.params.id);
+
+         if (!Number.isInteger(taskId) || taskId <= 0) {
+        return res.status(400).json({ message: "Invalid task ID" });
+         }
+
+         const updateTask= await taskService.updateTask(taskId,userId,req.body);
+         return res.status(200).json({
+            message:"task updated sccessfully",
+            updateTask:updateTask
+         })
+
+    } catch (error) {
+        next(error);    
+    }
+}
+
+exports.deleteTask=async (req,res,next)=>{
+    try {
+        const userId=req.user.id;
+        const taskId=Number(req.params.id);
+
+         if (!Number.isInteger(taskId) || taskId <= 0) {
+        return res.status(400).json({ message: "Invalid task ID" });
+         }
+         await taskService.deleteTask(taskId,userId);
+         return res.status(200).json({
+            message:"sccessfully deleted"
+         })
+
+    } catch (error) {
+        next(error);
+    }
 }
