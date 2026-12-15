@@ -26,3 +26,16 @@ exports.getAllTasks=async (userId)=>{
 
           return result.rows;
 }
+
+exports.getTaskById=async (taskId,userId)=>{
+    const result=await pool.query(`
+        select id, title, description, is_completed, due_date, created_at
+         from tasks where id=$1 and user_id=$2 `,
+        [taskId,userId] );
+        
+        if(result.rows.length===0){
+            throw new AppError("task not found",404);
+        }
+
+        return result.rows[0];
+}

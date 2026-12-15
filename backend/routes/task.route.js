@@ -8,5 +8,6 @@ const taskRoute=express.Router();
 
 taskRoute.post('/',authenticate,validate(taskChema),taskCtrl.CreateTask);
 taskRoute.get('/',authenticate,taskCtrl.getAllTasks);
+taskRoute.get('/:id',authenticate,taskCtrl.getTaskById);
 
 module.exports=taskRoute;

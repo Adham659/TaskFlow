@@ -32,3 +32,25 @@ exports.getAllTasks=async (req,res,next)=>{
     }
 
 }
+
+exports.getTaskById=async (req,res,next)=>{
+    
+    try {
+        const userId=req.user.id;
+        const taskId = Number(req.params.id);
+        
+         if (!Number.isInteger(taskId) || taskId <= 0) {
+        return res.status(400).json({ message: "Invalid task ID" });
+         }
+
+        const task=await taskService.getTaskById(taskId,userId);
+        
+        return res.status(200).json({
+            task:task
+        })
+
+    } catch (error) {
+        next(error);
+    }
+    
+}
