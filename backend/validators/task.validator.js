@@ -1,10 +1,9 @@
-const { z, email } = require('zod');
+const { z } = require('zod');
 
-const taskChema= z.object({
-    title:z.string().trim().min(1).max(200),
-    description:z.string().trim().optional().nullable(),
-    dueDate:z.coerce.date().optional().nullable()
-
+const taskChema = z.object({
+    title: z.string().trim().min(1).max(200),
+    description: z.string().trim().optional().nullable(),
+    dueDate: z.coerce.date().optional().nullable(),
 });
 
 const updateTaskSchema = z.object({
@@ -16,4 +15,14 @@ const updateTaskSchema = z.object({
     message: "At least one field must be provided for update",
 });
 
-module.exports={taskChema,updateTaskSchema};
+const getTasksQuerySchema = z.object({
+    page: z.coerce.number().int().positive().default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(10),
+    is_completed: z.enum(["true", "false"]).optional(),
+    dueDate: z.string().date().optional(),
+    search: z.string().trim().min(1).optional(),
+    sortBy: z.enum(["created_at", "due_date", "title"]).default("created_at"),
+    order: z.enum(["asc", "desc"]).default("desc"),
+});
+
+module.exports = { taskChema, updateTaskSchema, getTasksQuerySchema };

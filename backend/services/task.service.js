@@ -2,9 +2,7 @@ const pool = require('../config/db');
 const bcrypt = require('bcryptjs');
 const AppError = require('../utils/AppError');  
 const jwt=require('jsonwebtoken');
-const crypto=require('crypto');
 const { date } = require('zod');
-const { appendFile } = require('fs');
 require('dotenv').config();
 
 exports.createTask=async (userId, title, description, dueDate) => {
