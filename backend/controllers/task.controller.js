@@ -17,21 +17,16 @@ exports.CreateTask=async (req,res,next)=>{
    }
 }
 
-exports.getAllTasks=async (req,res,next)=>{
+exports.getAllTasks = async (req, res, next) => {
     try {
-      const userId=req.user.id;
-      const tasks=await taskService.getAllTasks(userId);
+        const userId = req.user.id;
+        const result = await taskService.getAllTasks(userId, req.query);
 
-    return res.status(200).json({
-        count:tasks.length,
-        tasks:tasks
-    })
-
+        return res.status(200).json(result);
     } catch (error) {
         next(error);
     }
-
-}
+};
 
 exports.getTaskById=async (req,res,next)=>{
     
